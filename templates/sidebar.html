@@ -1,0 +1,24 @@
+{{define "sidebar.html"}}
+{{range .}}
+<div class="sidebar-section">
+  <h3><span class="lang-zh">{{.SeriesCN}}</span><span class="lang-en">{{.Series}}</span></h3>
+  <ul class="set-list">
+    {{range .Sets}}
+    <li class="set-item"
+        hx-get="/cards?set_id={{.SetID}}"
+        hx-target="#card-grid"
+        hx-trigger="click"
+        hx-push-url="true"
+        onclick="event.preventDefault(); activateSet(this,'{{.SetID}}')">
+      <span class="set-abbr">{{.SetID | upper}}</span>
+      <span class="set-name"><span class="lang-zh">{{.SetNameCN}}</span><span class="lang-en">{{.SetName}}</span></span>
+      {{if .Year}}<span class="set-year">{{.Year}}</span>{{end}}
+      <span class="set-count">{{.CardCnt}}</span>
+      {{if eq .EmptyStatus "unreleased"}}<span class="unreleased-tag"><span class="lang-zh">未发售</span><span class="lang-en">Unreleased</span></span>{{end}}
+      {{if eq .EmptyStatus "nodata"}}<span class="unreleased-tag tag-dim"><span class="lang-zh">暂无数据</span><span class="lang-en">No data</span></span>{{end}}
+    </li>
+    {{end}}
+  </ul>
+</div>
+{{end}}
+{{end}}

@@ -1,0 +1,110 @@
+{{define "cover.html"}}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/static/jolly.svg{{staticVer "/static/jolly.svg"}}">
+  <title>OPCG-海贼王卡牌库</title>
+  <link rel="prefetch" href="/app">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #0B1622;
+      font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    a.cover {
+      display: block; width: 100vw; height: 100vh;
+      position: relative; cursor: pointer;
+      text-decoration: none; overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(200, 16, 46, 0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 100%, rgba(212, 175, 55, 0.10) 0%, transparent 60%),
+        linear-gradient(180deg, #0E1A2B 0%, #0B1622 45%, #081018 100%);
+    }
+
+    /* 装饰: 卡图散落 */
+    .deco-card {
+      position: absolute;
+      width: min(9vw, 130px);
+      border-radius: 8px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      opacity: 0.85;
+      animation: float 9s ease-in-out infinite;
+      will-change: transform;
+    }
+    .dc-1 { left: 6%; top: 16%; transform: rotate(-12deg); animation-delay: 0s; }
+    .dc-2 { left: 14%; bottom: 12%; transform: rotate(8deg); animation-delay: 1.2s; }
+    .dc-3 { right: 8%; top: 12%; transform: rotate(10deg); animation-delay: 2s; }
+    .dc-4 { right: 16%; bottom: 16%; transform: rotate(-7deg); animation-delay: 0.6s; }
+    .dc-5 { left: 40%; bottom: 6%; transform: rotate(4deg); animation-delay: 1.8s; opacity: 0.6; }
+    .dc-6 { right: 38%; top: 6%; transform: rotate(-5deg); animation-delay: 2.6s; opacity: 0.6; }
+    @keyframes float {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -12px; }
+    }
+
+    /* 中央文字区 */
+    .center-mask {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(84vw, 900px);
+      padding: 48px 64px;
+      background: rgba(10, 18, 30, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 26px;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 28px 70px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      z-index: 6;
+      pointer-events: none;
+    }
+    .cover-logo {
+      width: 84px; height: 84px;
+      margin: 0 auto 18px;
+      display: block;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.5));
+    }
+    .brand-title {
+      font-size: clamp(34px, 5vw, 58px);
+      font-weight: 900;
+      color: #F5E9C9;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      text-shadow: 0 2px 24px rgba(212, 175, 55, 0.35);
+    }
+    .brand-sub {
+      font-size: clamp(14px, 1.6vw, 19px);
+      color: #9FB4C9;
+      font-weight: 500; letter-spacing: 3px;
+    }
+    .brand-sub b { color: #D4AF37; font-weight: 700; }
+
+    .cover.loading { opacity: 0.85; transition: opacity 0.15s; }
+  </style>
+</head>
+<body>
+  <a href="/app" class="cover" aria-label="进入 OPCG-海贼王卡牌库" id="coverLink">
+    <img src="/static/cards/op01-op01-120-p1.jpg{{staticVer "/static/cards/op01-op01-120-p1.jpg"}}" alt="" class="deco-card dc-1">
+    <img src="/static/cards/op01-op01-001-p1.jpg{{staticVer "/static/cards/op01-op01-001-p1.jpg"}}" alt="" class="deco-card dc-2">
+    <img src="/static/cards/op01-op01-060-p1.jpg{{staticVer "/static/cards/op01-op01-060-p1.jpg"}}" alt="" class="deco-card dc-3">
+    <img src="/static/cards/op01-op01-062.jpg{{staticVer "/static/cards/op01-op01-062.jpg"}}" alt="" class="deco-card dc-4">
+    <img src="/static/cards/op01-op01-121-p2.jpg{{staticVer "/static/cards/op01-op01-121-p2.jpg"}}" alt="" class="deco-card dc-5">
+    <img src="/static/cards/op01-op01-091.jpg{{staticVer "/static/cards/op01-op01-091.jpg"}}" alt="" class="deco-card dc-6">
+
+    <div class="center-mask">
+      <img src="/static/jolly.svg{{staticVer "/static/jolly.svg"}}" alt="海贼旗" class="cover-logo">
+      <div class="brand-title">OPCG-海贼王卡牌库</div>
+      <div class="brand-sub">ONE PIECE CARD GAME · 收藏图鉴 · 全系列卡牌</div>
+    </div>
+  </a>
+  <script>
+    document.getElementById('coverLink').addEventListener('click', function() {
+      this.classList.add('loading');
+    });
+  </script>
+</body>
+</html>
+{{end}}

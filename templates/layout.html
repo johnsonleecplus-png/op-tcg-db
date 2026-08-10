@@ -1,0 +1,376 @@
+{{define "layout.html"}}<!doctype html>
+<html lang="zh-CN" data-theme="light" data-lang-active="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{.Title}}</title>
+<link rel="icon" type="image/svg+xml" href="/static/jolly.svg{{staticVer "/static/jolly.svg"}}">
+<link rel="stylesheet" href="/static/op.css{{staticVer "/static/op.css"}}">
+<script src="https://unpkg.com/htmx.org@2.0.3" defer></script>
+</head>
+<body>
+
+<!-- ===== Topbar ===== -->
+<header class="topbar">
+  <a href="/" class="brand">
+    <img src="/static/jolly.svg{{staticVer "/static/jolly.svg"}}" alt="海贼旗" class="logo">
+    <h1>OPCG-海贼王卡牌库</h1>
+  </a>
+  <div class="search-wrap">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+    <input type="search" class="search" placeholder="搜索卡名 / 编号 / 效果 / 特征..."
+           hx-get="/cards" hx-trigger="input changed delay:300ms" hx-target="#card-grid"
+           name="q" oninput="State.q=this.value">  </div>
+  <div class="topbar-actions">
+    <div class="lang-switch" id="lang-switch">
+      <button class="active" data-lang="zh" onclick="setLang('zh')">中</button>
+      <button data-lang="en" onclick="setLang('en')">EN</button>
+    </div>
+    <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换暗/亮主题">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ===== Sidebar (服务端直接渲染) ===== -->
+  <aside class="sidebar" id="sidebar">
+    {{template "sidebar.html" .Sidebar}}
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <main class="main">
+    <div class="set-header" id="set-header">
+      <div class="set-title">
+        <h2>{{.Title}}</h2>
+      </div>
+    </div>
+
+    <!-- 筛选条 -->
+    <div class="filters" id="filters">
+      <span class="filter-label"><span class="lang-zh">类型</span><span class="lang-en">Type</span></span>
+      {{range .Types}}
+      <button class="chip {{if eq $.Filter.Type .}}active{{end}}" data-filter="type"
+              onclick="setFilter('type','{{.}}',this)"><span class="lang-zh">{{.}}</span><span class="lang-en">{{typeEn .}}</span></button>
+      {{end}}
+
+      <span class="filter-label" style="margin-left:12px"><span class="lang-zh">颜色</span><span class="lang-en">Color</span></span>
+      {{range .Colors}}
+      <button class="chip color-chip {{if eq $.Filter.Color .}}chip-active{{end}}"
+              data-color="{{.}}"
+              onclick="toggleColorFilter(this,'{{.}}')"
+              style="--chip-color:{{colorClass .}}">
+        <span class="chip-dot color-dot {{colorClass .}}"></span>
+        <span class="lang-zh">{{.}}</span><span class="lang-en">{{colorEn .}}</span>
+      </button>
+      {{end}}
+
+      <span class="filter-label" style="margin-left:12px"><span class="lang-zh">排序</span><span class="lang-en">Sort</span></span>
+      <button class="chip {{if eq .Filter.Sort "number"}}active{{end}}" data-filter="sort"
+              onclick="setFilter('sort','number',this)">#</button>
+      <button class="chip {{if eq .Filter.Sort "price-desc"}}active{{end}}" data-filter="sort"
+              onclick="setFilter('sort','price-desc',this)"><span class="lang-zh">价格↓</span><span class="lang-en">Price↓</span></button>
+      <button class="chip {{if eq .Filter.Sort "name"}}active{{end}}" data-filter="sort"
+              onclick="setFilter('sort','name',this)"><span class="lang-zh">名称</span><span class="lang-en">Name</span></button>
+
+      <!-- 收藏筛选 -->
+      <button class="chip" data-filter="fav" id="fav-filter-btn"
+              onclick="setFilter('fav', this.classList.contains('active')?'':'true', this)"
+              style="margin-left:8px">
+        ♥ <span class="lang-zh">我的收藏</span><span class="lang-en">Favorites</span>
+      </button>
+
+      <!-- 价格区间筛选 -->
+      <span class="filter-label" style="margin-left:8px"><span class="lang-zh">价格</span><span class="lang-en">Price</span></span>
+      <input type="number" class="price-input" id="price-min" placeholder="Min" min="0" step="0.01"
+             onchange="setPriceFilter()" style="width:70px">
+      <span style="color:var(--text-faint)">—</span>
+      <input type="number" class="price-input" id="price-max" placeholder="Max" min="0" step="0.01"
+             onchange="setPriceFilter()" style="width:70px">
+    </div>
+
+    <!-- 结果数 -->
+    <div style="font-size:13px;color:var(--text-dim);margin-bottom:16px">
+      <span class="lang-zh">共 <b style="color:var(--text)" id="card-total">{{.Total}}</b> 张卡</span>
+      <span class="lang-en"><b style="color:var(--text)" id="card-total">{{.Total}}</b> cards</span>
+    </div>
+
+    <!-- 卡片网格 -->
+    <div id="card-grid" class="grid">
+      {{if .CardsHTML}}{{.CardsHTML}}{{else}}{{template "cards_partial.html" .}}{{end}}
+    </div>
+  </main>
+</div>
+
+<!-- ===== Modal: 卡牌详情 ===== -->
+<div id="card-detail-modal" class="modal{{if .DetailCard}} show{{end}}"
+     hx-target="this" hx-swap="innerHTML">
+  {{if .DetailCard}}
+  <div class="modal-content modal-zoom">
+    <button class="modal-close" onclick="closeModal()" aria-label="关闭">×</button>
+    <div class="modal-art">
+      <img src="{{if isLocal .DetailCard.ImageSm}}{{.DetailCard.ImageSm}}{{staticVer .DetailCard.ImageSm}}{{else}}{{.DetailCard.ImageLg}}{{end}}" data-num="{{.DetailCard.Number}}" onerror="imgFallback(this)" alt="{{.DetailCard.Name}}" class="card-zoom-img">
+    </div>
+    <div class="modal-body">{{template "card_detail_body.html" dict "Card" $.DetailCard}}</div>
+  </div>
+  {{end}}
+</div>
+
+<script>
+// ===== F5 / Ctrl+R 刷新 → 保留在 /app =====
+(function() {
+  if (window.location.pathname === '/app') {
+    window.addEventListener('keydown', function(e) {
+      if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && (e.key === 'r' || e.key === 'R'))) {
+        e.preventDefault();
+        window.location.reload(true);
+      }
+    });
+  }
+})();
+</script>
+
+<script>
+// ===== 全局状态 =====
+const State = {
+  type: "{{.Filter.Type}}",
+  color: "{{.Filter.Color}}",
+  rarity: "{{.Filter.Rarity}}",
+  sort: "{{.Filter.Sort}}",
+  set_id: "{{.Active}}",
+  q: "",
+  price_min: "",
+  price_max: "",
+  fav: ""
+};
+
+// ===== 语言切换 =====
+function setLang(lang) {
+  document.querySelector('#lang-switch .active')?.classList.remove('active');
+  document.querySelector(`#lang-switch [data-lang="${lang}"]`)?.classList.add('active');
+  document.documentElement.setAttribute('data-lang-active', lang);
+}
+
+// ===== 缺图降级: 替换为带卡号的金色占位卡 =====
+function imgFallback(el) {
+  el.onerror = null;
+  const num = el.dataset.num || '???';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="560" viewBox="0 0 400 560">'
+    + '<rect width="400" height="560" fill="#14141f"/>'
+    + '<rect x="8" y="8" width="384" height="544" fill="none" stroke="#D4AF37" stroke-width="2"/>'
+    + '<text x="200" y="270" text-anchor="middle" fill="#D4AF37" font-family="Arial,sans-serif" font-size="26">' + num + '</text>'
+    + '<text x="200" y="305" text-anchor="middle" fill="#8a8a95" font-family="Arial,sans-serif" font-size="13">Image Coming Soon</text>'
+    + '<text x="200" y="325" text-anchor="middle" fill="#5c5c66" font-family="Arial,sans-serif" font-size="11">OPCG Card Database</text>'
+    + '</svg>';
+  el.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  el.classList.add('img-fallback');
+}
+
+// 支持 ?lang=en URL 参数 (可分享英文链接)
+(function() {
+  const qs = new URLSearchParams(window.location.search);
+  if (qs.get('lang') === 'en') setLang('en');
+  if (qs.get('theme') === 'dark') {
+    document.documentElement.setAttribute('data-theme', '');
+  }
+})();
+
+// ===== 主题切换 =====
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'light' ? '' : 'light');
+}
+
+// ===== 筛选 =====
+function setFilter(key, val, btn) {
+  State[key] = val;
+  if (btn) {
+    const group = btn.dataset.filter;
+    document.querySelectorAll(`.chip[data-filter="${group}"]`).forEach(b => b.classList.remove('active'));
+    if (val) btn.classList.add('active');
+  }
+  refresh();
+}
+
+function toggleColorFilter(btn, color) {
+  const wasActive = btn.classList.contains('chip-active');
+  document.querySelectorAll('.color-chip.chip-active').forEach(b => b.classList.remove('chip-active'));
+  if (!wasActive) {
+    btn.classList.add('chip-active');
+    State.color = color;
+  } else {
+    State.color = "";
+  }
+  refresh();
+}
+
+function setPriceFilter() {
+  State.price_min = document.getElementById('price-min').value;
+  State.price_max = document.getElementById('price-max').value;
+  refresh();
+}
+
+// ===== 侧边栏 =====
+function activateSet(el, setID) {
+  document.querySelectorAll('.set-item.active').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  State.set_id = setID;
+  refresh();
+}
+
+// ===== 收藏 (与 DB 同步) =====
+const FavStore = {
+  KEY: 'op_favs',
+  pending: new Set(),
+
+  read() {
+    try { return JSON.parse(localStorage.getItem(this.KEY) || '[]'); }
+    catch (e) { return []; }
+  },
+  write(arr) { localStorage.setItem(this.KEY, JSON.stringify(arr)); },
+
+  async syncFromServer() {
+    try {
+      const r = await fetch('/api/favorites', { cache: 'no-store' });
+      if (!r.ok) throw new Error('http ' + r.status);
+      const ids = await r.json();
+      this.write(ids);
+      this.applyToCards(ids);
+    } catch (e) {
+      console.warn('[fav] sync from server failed, using localStorage:', e.message);
+      this.applyToCards(this.read());
+    }
+  },
+
+  applyToCards(ids) {
+    const set = new Set(ids);
+    document.querySelectorAll('.card .fav').forEach(btn => {
+      const id = btn.closest('.card')?.getAttribute('href')?.replace('/cards/', '');
+      if (id) setFavVisual(btn, set.has(id));
+    });
+    const df = document.querySelector('#card-detail-modal .fav-detail');
+    if (df) {
+      const id = df.dataset.cardid;
+      if (id) setFavVisual(df, set.has(id));
+    }
+  },
+
+  async add(cardId) {
+    const favs = this.read();
+    if (!favs.includes(cardId)) { favs.push(cardId); this.write(favs); }
+    if (this.pending.has(cardId)) return;
+    this.pending.add(cardId);
+    try {
+      const r = await fetch('/api/favorites?card_id=' + encodeURIComponent(cardId), { method: 'POST' });
+      if (!r.ok) throw new Error('http ' + r.status);
+    } catch (e) {
+      console.warn('[fav] add failed, will retry on next load:', cardId, e.message);
+    } finally {
+      this.pending.delete(cardId);
+    }
+  },
+
+  async remove(cardId) {
+    const favs = this.read();
+    const idx = favs.indexOf(cardId);
+    if (idx > -1) { favs.splice(idx, 1); this.write(favs); }
+    if (this.pending.has(cardId)) return;
+    this.pending.add(cardId);
+    try {
+      const r = await fetch('/api/favorites/' + encodeURIComponent(cardId), { method: 'DELETE' });
+      if (!r.ok) throw new Error('http ' + r.status);
+    } catch (e) {
+      console.warn('[fav] remove failed, will retry on next load:', e.message);
+    } finally {
+      this.pending.delete(cardId);
+    }
+  }
+};
+
+function setFavVisual(btn, active) {
+  btn.classList.toggle('active', active);
+  const path = btn.querySelector('.fav-icon path') || btn.querySelector('path');
+  if (path) path.setAttribute('fill', active ? 'currentColor' : 'none');
+}
+
+function toggleFav(btn) {
+  const cardId = btn.closest('.card')?.getAttribute('href')?.replace('/cards/', '');
+  if (!cardId) return;
+  const willActive = !btn.classList.contains('active');
+  setFavVisual(btn, willActive);
+  if (willActive) FavStore.add(cardId); else FavStore.remove(cardId);
+  const detailFav = document.querySelector(`#card-detail-modal .fav-detail[data-cardid="${cardId}"]`);
+  if (detailFav) setFavVisual(detailFav, willActive);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  FavStore.syncFromServer();
+});
+
+// ==== HTMX 局部刷新 ====
+document.addEventListener('htmx:afterSwap', function(e) {
+  if (e.detail.target.id === 'card-grid') {
+    FavStore.applyToCards(FavStore.read());
+  }
+  if (e.detail.target.id === 'card-detail-modal') {
+    e.detail.target.classList.add('show');
+    const favs = FavStore.read();
+    const detailFav = document.querySelector('#card-detail-modal .fav-detail');
+    if (detailFav) {
+      const cardId = detailFav.dataset.cardid;
+      if (favs.includes(cardId)) setFavVisual(detailFav, true);
+    }
+    const df = document.querySelector('.fav-detail');
+    if (df) {
+      const cardId = df.dataset.cardid;
+      const ratings = JSON.parse(localStorage.getItem('op_ratings') || '{}');
+      const sel = document.getElementById('rating-select-' + cardId);
+      if (sel && ratings[cardId]) sel.value = ratings[cardId];
+      const notes = JSON.parse(localStorage.getItem('op_notes') || '{}');
+      const ta = document.getElementById('notes-textarea-' + cardId);
+      if (ta && notes[cardId]) ta.value = notes[cardId];
+    }
+  }
+});
+
+// ===== Modal 控制 =====
+function closeModal() {
+  const modal = document.getElementById('card-detail-modal');
+  modal.classList.remove('show');
+  modal.innerHTML = '';
+  history.pushState({}, '', '/app');
+}
+
+document.addEventListener('click', function(e) {
+  const modal = document.getElementById('card-detail-modal');
+  if (e.target === modal) closeModal();
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ===== 刷新卡片 =====
+function refresh() {
+  const u = new URLSearchParams();
+  if (State.set_id && State.set_id !== 'all') u.set('set_id', State.set_id);
+  if (State.type && State.type !== '全部') u.set('type', State.type);
+  if (State.color) u.set('color', State.color);
+  if (State.rarity) u.set('rarity', State.rarity);
+  if (State.sort && State.sort !== 'number') u.set('sort', State.sort);
+  if (State.q) u.set('q', State.q);
+  if (State.price_min) u.set('price_min', State.price_min);
+  if (State.price_max) u.set('price_max', State.price_max);
+  if (State.fav) {
+    const favs = JSON.parse(localStorage.getItem('op_favs') || '[]');
+    if (favs.length > 0) u.set('fav_ids', favs.join(','));
+    else { u.set('fav_ids', 'none'); }
+  }
+  htmx.ajax("GET", "/cards?" + u.toString(), { target: "#card-grid", swap: "innerHTML" });
+}
+</script>
+
+</body>
+</html>
+{{end}}

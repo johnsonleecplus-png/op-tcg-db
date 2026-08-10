@@ -1,0 +1,61 @@
+{{define "cards_partial.html"}}
+{{range .Cards}}
+<a href="/cards/{{.CardID}}" class="card"
+   hx-get="/cards/{{.CardID}}" hx-target="#card-detail-modal" hx-trigger="click"
+   hx-push-url="true"
+   data-set="{{.SetID}}">
+  <div class="card-img-wrap">
+    <img src="{{.ImageSm}}{{if isLocal .ImageSm}}{{staticVer .ImageSm}}{{end}}" data-full="{{.ImageLg}}" data-num="{{.Number}}" onerror="imgFallback(this)" alt="{{.Name}}" loading="lazy" decoding="async">
+    {{if .Variant}}<span class="variant-tag">{{.Variant}}</span>{{end}}
+    {{if .Rarity}}<span class="rarity-tag r-{{.Rarity | lower}}">{{.Rarity}}</span>{{end}}
+  </div>
+  <button class="fav" onclick="event.preventDefault();event.stopPropagation();toggleFav(this)" aria-label="收藏">
+    <svg class="fav-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <div class="card-body">
+    <div class="card-name" title="{{.Name}}">{{.Name}}</div>
+    <div class="card-meta">
+      <span class="card-no">{{.Number}}</span>
+      <span class="type-pill t-{{.CardType | lower}}"><span class="lang-zh">{{typeZh .CardType}}</span><span class="lang-en">{{.CardType}}</span></span>
+    </div>
+    {{$cols := colors .Colors}}
+    {{if $cols}}
+    <div class="color-row">
+      {{range $c := $cols}}<span class="color-dot {{colorClass $c}}" title="{{colorZh $c}}"></span>{{end}}
+    </div>
+    {{end}}
+  </div>
+  {{if .Price}}<span class="card-price-badge">{{formatPriceShort .Price}}</span>{{end}}
+</a>
+{{else}}
+<div class="empty-state">
+  {{if .Unreleased}}
+    {{if eq .Unreleased.Status "unreleased"}}
+    <p class="lang-zh">该弹尚未发售</p>
+    <p class="lang-en">This set has not been released yet</p>
+    {{if .Unreleased.Release}}<p class="sub lang-zh">预计发售日期: {{.Unreleased.Release}}</p><p class="sub lang-en">Expected release: {{.Unreleased.Release}}</p>{{end}}
+    {{else}}
+    <p class="lang-zh">该弹暂无卡牌数据</p>
+    <p class="lang-en">No card data for this set</p>
+    {{end}}
+  {{else}}
+  <p class="lang-zh">没有匹配卡牌</p>
+  <p class="lang-en">No matching cards</p>
+  <p class="sub lang-zh">试试调整筛选条件</p>
+  <p class="sub lang-en">Try adjusting the filters</p>
+  {{end}}
+</div>
+{{end}}
+
+{{if .HasMore}}
+<div id="load-more-trigger" style="grid-column: 1 / -1; text-align: center; padding: 24px 0; height: 60px;"
+     hx-get="/cards?{{if .SetID}}set_id={{.SetID}}&{{end}}type={{if .Filter.Type}}{{.Filter.Type}}{{else}}全部{{end}}&sort={{if .Filter.Sort}}{{.Filter.Sort}}{{else}}number{{end}}{{if .Filter.Color}}&color={{.Filter.Color}}{{end}}{{if .Filter.Rarity}}&rarity={{.Filter.Rarity}}{{end}}{{if .Filter.PriceMin}}&price_min={{.Filter.PriceMin}}{{end}}{{if .Filter.PriceMax}}&price_max={{.Filter.PriceMax}}{{end}}{{if .Filter.FavIDs}}&fav_ids={{.Filter.FavIDs}}{{end}}&page={{addOne .Page}}"
+     hx-target="#load-more-trigger"
+     hx-swap="outerHTML"
+     hx-trigger="revealed">
+  <span style="color: var(--text-dim); font-size: 13px;"><span class="lang-zh">↓ 滚动加载更多</span><span class="lang-en">↓ Scroll to load more</span></span>
+</div>
+{{end}}
+{{end}}

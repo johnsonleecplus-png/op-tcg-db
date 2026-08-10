@@ -1,0 +1,198 @@
+{{define "card_detail_body.html"}}
+<div class="modal-body">
+  <div class="modal-header">
+    <h2>{{.Card.Name}}
+      {{if .Card.Variant}}<span class="variant-pill">{{.Card.Variant}}</span>{{end}}
+    </h2>
+    <div class="sub">
+      <span>#{{.Card.Number}}</span>
+      <span>·</span>
+      <span class="set-name">{{.Card.SetName}}</span>
+      <span>·</span>
+      {{if .Card.Year}}<span class="year-badge">{{.Card.Year}}</span>{{end}}
+      <span>·</span>
+      <span class="type-pill t-{{.Card.CardType | lower}}"><span class="lang-zh">{{typeZh .Card.CardType}}</span><span class="lang-en">{{.Card.CardType}}</span></span>
+      {{if .Card.Rarity}}<span>·</span>
+      <span class="rarity-tag r-{{.Card.Rarity | lower}}">{{.Card.Rarity}}</span>{{end}}
+      <span>·</span>
+      <span class="data-source">EN · TCGplayer</span>
+    </div>
+    {{$cols := colors .Card.Colors}}
+    {{if $cols}}
+    <div class="color-row" style="margin-top:8px">
+      {{range $c := $cols}}<span class="color-dot {{colorClass $c}}" style="width:14px;height:14px" title="{{colorZh $c}}"></span><span class="color-label">{{colorZh $c}}</span>{{end}}
+    </div>
+    {{end}}
+  </div>
+
+  <!-- 价格 -->
+  {{if or .Card.Price .Card.Low}}
+  <div class="price-row">
+    {{if .Card.Price}}
+    <div class="price-cell">
+      <div class="label"><span class="lang-zh">TCGplayer 市场价</span><span class="lang-en">TCGplayer Market</span></div>
+      <div class="value market">{{formatPrice .Card.Price}}</div>
+    </div>
+    {{end}}
+    {{if .Card.Low}}
+    <div class="price-cell">
+      <div class="label"><span class="lang-zh">最低价</span><span class="lang-en">Lowest</span></div>
+      <div class="value">{{formatPrice .Card.Low}}</div>
+    </div>
+    {{end}}
+  </div>
+  {{end}}
+
+  <!-- 战斗数值 -->
+  {{if or .Card.Cost .Card.Power .Card.Counter .Card.Life .Card.Attr}}
+  <div class="battle-stats">
+    {{if .Card.Cost}}
+    <div class="stat">
+      <div class="label"><span class="lang-zh">费用</span><span class="lang-en">Cost</span></div>
+      <div class="value cost-val">{{.Card.Cost}}</div>
+    </div>
+    {{end}}
+    {{if .Card.Power}}
+    <div class="stat">
+      <div class="label"><span class="lang-zh">力量</span><span class="lang-en">Power</span></div>
+      <div class="value power-val">{{.Card.Power}}</div>
+    </div>
+    {{end}}
+    {{if .Card.Counter}}
+    <div class="stat">
+      <div class="label"><span class="lang-zh">反击+</span><span class="lang-en">Counter+</span></div>
+      <div class="value counter-val">{{.Card.Counter}}</div>
+    </div>
+    {{end}}
+    {{if .Card.Life}}
+    <div class="stat">
+      <div class="label"><span class="lang-zh">生命</span><span class="lang-en">Life</span></div>
+      <div class="value life-val">{{.Card.Life}}</div>
+    </div>
+    {{end}}
+    {{if .Card.Attr}}
+    <div class="stat">
+      <div class="label"><span class="lang-zh">属性</span><span class="lang-en">Attribute</span></div>
+      <div class="value">{{.Card.Attr}}</div>
+    </div>
+    {{end}}
+  </div>
+  {{end}}
+
+  <!-- 效果 -->
+  {{if .Card.Effect}}
+  <div class="section">
+    <h4><span class="lang-zh">效果</span><span class="lang-en">Effect</span></h4>
+    <div class="rules effect-text">{{.Card.Effect}}</div>
+  </div>
+  {{end}}
+
+  <!-- 特征 -->
+  {{$subs := subs .Card.Subtypes}}
+  {{if $subs}}
+  <div class="section">
+    <h4><span class="lang-zh">特征</span><span class="lang-en">Traits</span></h4>
+    <div class="subtype-row">
+      {{range $s := $subs}}<span class="subtype-pill">{{$s}}</span>{{end}}
+    </div>
+  </div>
+  {{end}}
+
+  <!-- 元数据 -->
+  <div class="note-grid">
+    {{if .Card.Release}}
+    <div class="note-field">
+      <div class="label"><span class="lang-zh">发售日期</span><span class="lang-en">Release</span></div>
+      <div class="value">{{.Card.Release}}</div>
+    </div>
+    {{end}}
+    {{if .Card.Number}}
+    <div class="note-field">
+      <div class="label"><span class="lang-zh">编号</span><span class="lang-en">Number</span></div>
+      <div class="value">#{{.Card.Number}}</div>
+    </div>
+    {{end}}
+    {{if .Card.Rarity}}
+    <div class="note-field">
+      <div class="label"><span class="lang-zh">稀有度</span><span class="lang-en">Rarity</span></div>
+      <div class="value"><span class="lang-zh">{{.Card.Rarity}} · {{rarityZh .Card.Rarity}}</span><span class="lang-en">{{.Card.Rarity}} · {{.Card.Rarity}}</span></div>
+    </div>
+    {{end}}
+    {{if .Card.Variant}}
+    <div class="note-field">
+      <div class="label"><span class="lang-zh">变体</span><span class="lang-en">Variant</span></div>
+      <div class="value">{{.Card.Variant}}</div>
+    </div>
+    {{end}}
+  </div>
+
+  <!-- 个人标注 -->
+  <div class="notes-section">
+    <h4><span class="lang-zh">个人标注</span><span class="lang-en">My Notes</span></h4>
+    <div class="note-grid">
+      <div class="note-field">
+        <div class="label"><span class="lang-zh">收藏状态</span><span class="lang-en">Status</span></div>
+        <div class="value">
+          <button class="fav-detail" data-cardid="{{.Card.CardID}}" onclick="toggleFavDetail(this)" aria-label="收藏">
+            <svg class="fav-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span style="margin-left:8px;font-size:13px;color:var(--text-dim)"><span class="lang-zh">点击切换收藏</span><span class="lang-en">Toggle favorite</span></span>
+        </div>
+      </div>
+      <div class="note-field">
+        <div class="label"><span class="lang-zh">我的评分</span><span class="lang-en">Rating</span></div>
+        <div class="value" id="rating-{{.Card.CardID}}">
+          <select id="rating-select-{{.Card.CardID}}" style="background:var(--bg-surface-2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 8px;font-size:13px;font-family:inherit">
+            <option value="">—</option>
+            <option value="1">★</option>
+            <option value="2">★★</option>
+            <option value="3">★★★</option>
+            <option value="4">★★★★</option>
+            <option value="5">★★★★★</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="note-field" style="margin-top:8px">
+      <div class="label"><span class="lang-zh">备注</span><span class="lang-en">Notes</span></div>
+      <textarea id="notes-textarea-{{.Card.CardID}}" class="note-textarea" data-cardid="{{.Card.CardID}}" placeholder="记录你的想法..."></textarea>
+    </div>
+    <button class="chip" onclick="saveAnnotations('{{.Card.CardID}}')" style="margin-top:12px;background:var(--accent);color:#fff;border:none;padding:6px 20px;border-radius:8px;font-size:14px;cursor:pointer">
+      <span class="lang-zh">保存标注</span><span class="lang-en">Save Notes</span>
+    </button>
+    <span id="save-msg-{{.Card.CardID}}" style="margin-left:10px;font-size:13px;color:var(--accent);display:none"><span class="lang-zh">✓ 已保存</span><span class="lang-en">✓ Saved</span></span>
+  </div>
+</div>
+
+<script>
+function toggleFavDetail(btn) {
+  const cardId = btn.dataset.cardid;
+  const willActive = !btn.classList.contains('active');
+  setFavVisual(btn, willActive);
+  if (willActive) FavStore.add(cardId); else FavStore.remove(cardId);
+  const gridFav = document.querySelector(`.card[href="/cards/${cardId}"] .fav`);
+  if (gridFav) setFavVisual(gridFav, willActive);
+}
+function saveAnnotations(cardId) {
+  const sel = document.getElementById('rating-select-' + cardId);
+  const ta = document.getElementById('notes-textarea-' + cardId);
+  if (sel) {
+    const ratings = JSON.parse(localStorage.getItem('op_ratings') || '{}');
+    ratings[cardId] = sel.value;
+    localStorage.setItem('op_ratings', JSON.stringify(ratings));
+  }
+  if (ta) {
+    const notes = JSON.parse(localStorage.getItem('op_notes') || '{}');
+    notes[cardId] = ta.value;
+    localStorage.setItem('op_notes', JSON.stringify(notes));
+  }
+  const msg = document.getElementById('save-msg-' + cardId);
+  if (msg) {
+    msg.style.display = 'inline';
+    setTimeout(() => { msg.style.display = 'none'; }, 2000);
+  }
+}
+</script>
+{{end}}

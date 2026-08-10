@@ -1,0 +1,23 @@
+# 编译产物
+op.exe
+op.exe~
+op.pid
+*.exe
+
+# 数据库 / 图片 (体积大, 从 README 构建说明恢复)
+op.db
+static/cards/
+static/cards_sm/
+
+# 截图 / 临时验证
+_shots/
+
+# 临时/探测脚本 (正式脚本: etl_build_db / backfill_images / fetch_opdecks / fetch_jp_cards / fetch_new_sets)
+scripts/_*
+scripts/*_fails.txt
+scripts/*_fails*.txt
+
+# 系统 / IDE
+*.log
+.DS_Store
+Thumbs.db
