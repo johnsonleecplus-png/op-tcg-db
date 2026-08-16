@@ -139,7 +139,7 @@ func main() {
 
 	wd, _ := os.Getwd()
 	log.Printf("Working dir: %s", wd)
-	staticDir = wd + "\\static"
+	staticDir = filepath.Join(wd, "static")
 	buildStamp = calcBuildStamp()
 
 	tmpl = template.Must(template.New("").Funcs(funcMap).ParseGlob("templates/*.html"))
